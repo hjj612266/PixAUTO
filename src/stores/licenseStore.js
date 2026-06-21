@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 const STORAGE_KEY = 'pixauto-license'
+const TRIAL_STORAGE_KEY = 'pixauto-trial'
 const PRODUCT_ID = 'P002'
 const CHECK_DELAY = 5000
 
@@ -23,11 +24,28 @@ function clearLocal() {
   try { localStorage.removeItem(STORAGE_KEY) } catch {}
 }
 
+function loadTrial() {
+  try {
+    const raw = localStorage.getItem(TRIAL_STORAGE_KEY)
+    if (!raw) return null
+    return JSON.parse(raw)
+  } catch { return null }
+}
+
+function saveTrial(data) {
+  try { localStorage.setItem(TRIAL_STORAGE_KEY, JSON.stringify(data)) } catch {}
+}
+
+function clearTrial() {
+  try { localStorage.removeItem(TRIAL_STORAGE_KEY) } catch {}
+}
+
 export const useLicenseStore = defineStore('license', () => {
   const status = ref('loading')
   const licenseKey = ref(null)
   const fingerprint = ref('')
   const error = ref('')
+  const trialActive = ref(false)
 
   let checkTimer = null
 
@@ -70,6 +88,14 @@ export const useLicenseStore = defineStore('license', () => {
     }
 
     status.value = 'unauthorized'
+
+    const trial = loadTrial()
+    if (trial && trial.fingerprint === fingerprint.value) {
+      trialActive.value = true
+      status.value = 'trial'
+    } else {
+      clearTrial()
+    }
   }
 
   async function activate(key) {
@@ -105,9 +131,32 @@ export const useLicenseStore = defineStore('license', () => {
     }
   }
 
+  async function startTrial() {
+    error.value = ''
+    if (!fingerprint.value) {
+      try {
+        const { generateFingerprint } = await import('@/utils/fingerprint')
+        fingerprint.value = await generateFingerprint()
+      } catch {
+        fingerprint.value = 'fingerprint-error'
+      }
+    }
+    saveTrial({
+      fingerprint: fingerprint.value,
+      trial_started: new Date().toISOString(),
+    })
+    trialActive.value = true
+    status.value = 'trial'
+
+    try {
+      const { apiTrial } = await import('@/services/licenseService')
+      await apiTrial(fingerprint.value)
+    } catch {}
+  }
+
   function destroy() {
     if (checkTimer) clearTimeout(checkTimer)
   }
 
-  return { status, licenseKey, fingerprint, error, init, activate, destroy }
+  return { status, licenseKey, fingerprint, error, trialActive, init, activate, startTrial, destroy }
 })

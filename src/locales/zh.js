@@ -76,6 +76,9 @@ export default {
   'license.activating': '激活中...',
   'license.authorized': '已授权',
   'license.unauthorized': '未授权',
+  'license.trial': '继续试用',
+  'license.trialMode': '试用模式',
+  'license.trialNote': '试用期内功能完整可用，请及时激活获得永久授权',
 
   'status.ready': '就绪',
   'status.aiGenerating': 'AI生图中...',

@@ -76,6 +76,9 @@ export default {
   'license.activating': 'Activating...',
   'license.authorized': 'Licensed',
   'license.unauthorized': 'Unlicensed',
+  'license.trial': 'Continue Trial',
+  'license.trialMode': 'Trial Mode',
+  'license.trialNote': 'Full features available during trial. Activate for permanent license.',
 
   'status.ready': 'Ready',
   'status.aiGenerating': 'AI generating...',

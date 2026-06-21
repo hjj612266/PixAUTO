@@ -42,6 +42,14 @@
                 <span v-if="activating" class="spinner mr-2" />
                 {{ activating ? localeStore.t('license.activating') : localeStore.t('license.activate') }}
               </button>
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-px bg-gray-800" />
+                <span class="text-xs text-gray-600">or</span>
+                <div class="flex-1 h-px bg-gray-800" />
+              </div>
+              <button class="btn-secondary w-full justify-center py-2.5" @click="doTrial">
+                {{ localeStore.t('license.trial') }}
+              </button>
             </div>
           </div>
         </div>
@@ -67,6 +75,10 @@ async function doActivate() {
   activating.value = true
   await licenseStore.activate(keyInput.value)
   activating.value = false
+}
+
+async function doTrial() {
+  await licenseStore.startTrial()
 }
 
 watch(() => props.show, (v) => {

@@ -38,3 +38,21 @@ export async function apiVerify(licenseKey, fingerprint) {
   })
   return res.json()
 }
+
+export async function apiTrial(fingerprint) {
+  const base = getServerUrl()
+  try {
+    const res = await fetch(`${base}/api/trial`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fingerprint,
+        machine_name: navigator.platform || '',
+        os_info: (navigator.userAgent || '').slice(0, 200),
+      }),
+    })
+    return res.json()
+  } catch {
+    return { ok: false }
+  }
+}
